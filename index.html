@@ -898,6 +898,10 @@
 .cover-head .cover-lbl { font-size: 15px; }
 .cover-head .cover-name { font-size: 2.6em; }
 @media (min-width: 960px) { .cover-head .cover-lbl { font-size: 18px; } .cover-head .cover-name { font-size: 2.6em; } }
+/* Bì thư: nhích "Thư mời" lên; tên dài (2 hàng) thì nhích "Kính gửi:" lên cho cách tên */
+.cover-head h2 { position: relative; top: -12px; }
+.cover-head p.two-rows .cover-lbl { position: relative; top: -9px; }
+@media (min-width: 960px) { .cover-head h2 { top: -16px; } .cover-head p.two-rows .cover-lbl { top: -11px; } }
 </style>
 </head>
 <body>
@@ -1723,7 +1727,7 @@
   function fit() {
     var n = document.getElementById("coverName"); if (!n) return;
     var p = n.parentElement;
-    n.style.fontSize = ""; p.style.flexWrap = ""; p.style.rowGap = "";
+    n.style.fontSize = ""; p.style.flexWrap = ""; p.style.rowGap = ""; p.classList.remove("two-rows");
     root.style.removeProperty("--headH");
     var avail = vw() * .96;
     var f0 = parseFloat(getComputedStyle(n).fontSize), f = f0, k = 0;
@@ -1731,7 +1735,7 @@
     while (p.getBoundingClientRect().width > avail && f > f0 * .62 && k++ < 80) { f -= .5; n.style.fontSize = f + "px"; }
     /* tên quá dài: xuống hàng riêng dưới "Kính gửi:" (tên vẫn một dòng) */
     if (p.getBoundingClientRect().width > avail) {
-      p.style.flexWrap = "wrap"; p.style.rowGap = "0"; n.style.fontSize = ""; f = f0; k = 0;
+      p.style.flexWrap = "wrap"; p.style.rowGap = "0"; p.classList.add("two-rows"); n.style.fontSize = ""; f = f0; k = 0;
       root.style.setProperty("--headH", "calc(var(--h2) * 1.1 + " + (window.innerWidth >= 960 ? 104 : 92) + "px)");
       while (n.getBoundingClientRect().width > avail && f > f0 * .5 && k++ < 80) { f -= .5; n.style.fontSize = f + "px"; }
     }
