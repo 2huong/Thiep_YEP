@@ -124,7 +124,15 @@
   /* "Kính gửi <name>" stays on one line so the envelope and skyline never move;
      the guest-name script shrinks the type for long names (ellipsis is the last resort) */
   .cover-head { max-width: 100%; }
-  .cover-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .15em; }
+  .cover-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .45em .15em; margin: -.45em 0; }
+  /* the guest name: larger and gold like the title. line-height:0 keeps the line box the same
+     height (so the envelope and skyline stay put); the padding above + negative margin give
+     its taller glyphs room inside the overflow clip without moving anything */
+  .cover-head .cover-name {
+    font-style: italic; font-weight: 500; font-size: 1.45em; line-height: 0;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));
+  }
 
   .env-wrap { position: relative; z-index: 2; width: var(--ew); perspective: 1300px; cursor: pointer;
     transition: transform 1s cubic-bezier(.55,0,.8,.2), opacity .6s ease .35s; }
@@ -988,7 +996,7 @@
   <div class="cover-head">
     <div class="brand">Minh Long Pharma</div>
     <h2>Thư mời</h2>
-    <p>Kính gửi <span id="coverName">Mr. Hoàng Trọng Nghĩa</span></p>
+    <p>Kính gửi: <span id="coverName" class="cover-name">Mr. Hoàng Trọng Nghĩa</span></p>
   </div>
 
   <div class="env-wrap" id="envWrap">
@@ -1673,13 +1681,28 @@
     el.style.fontSize = (base * Math.max(0.6, avail / w * 0.98)).toFixed(1) + "px";
     if (wrap && el.scrollWidth > avail) el.style.whiteSpace = "normal";
   }
+  /* Cover line "Kính gửi: <name>": first shrink only the name, down to the size of
+     "Kính gửi:"; if it still does not fit, shrink the whole line (down to 60%). */
+  function fitCover() {
+    var p = coverName && coverName.parentElement;
+    if (!p || !p.parentElement) return;
+    p.style.fontSize = ""; coverName.style.fontSize = "";
+    var avail = p.parentElement.clientWidth, w = p.scrollWidth;
+    if (!avail || w <= avail) return;
+    var pf = parseFloat(getComputedStyle(p).fontSize), nf = parseFloat(getComputedStyle(coverName).fontSize);
+    var nw = coverName.getBoundingClientRect().width;
+    var f = Math.max(pf, nf * (nw - (w - avail)) / nw * 0.98);
+    coverName.style.fontSize = (f / pf).toFixed(3) + "em";
+    w = p.scrollWidth;
+    if (w > avail) p.style.fontSize = (pf * Math.max(0.6, avail / w * 0.98)).toFixed(1) + "px";
+  }
   var queued = false;
   function fitAll() {
     if (queued) return;
     queued = true;
     requestAnimationFrame(function () {
       queued = false;
-      fit(coverName && coverName.parentElement, false);
+      fitCover();
       fit(guestName, true);
     });
   }
