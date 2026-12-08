@@ -121,6 +121,10 @@
   .cover-head p {
     font-family: "Playfair Display", serif; font-style: italic; font-size: clamp(15px, 4.2vw, 19px); color: var(--ivory);
   }
+  /* "Kính gửi <name>" stays on one line so the envelope and skyline never move;
+     the guest-name script shrinks the type for long names (ellipsis is the last resort) */
+  .cover-head { max-width: 100%; }
+  .cover-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .15em; }
 
   .env-wrap { position: relative; z-index: 2; width: var(--ew); perspective: 1300px; cursor: pointer;
     transition: transform 1s cubic-bezier(.55,0,.8,.2), opacity .6s ease .35s; }
@@ -984,7 +988,7 @@
   <div class="cover-head">
     <div class="brand">Minh Long Pharma</div>
     <h2>Thư mời</h2>
-    <p>Kính gửi Quý vị</p>
+    <p>Kính gửi <span id="coverName">Mr. Hoàng Trọng Nghĩa</span></p>
   </div>
 
   <div class="env-wrap" id="envWrap">
@@ -1635,14 +1639,55 @@
 </script>
 <script>
 (function () {
+  /* ===== TÊN KHÁCH MỜI =====
+     Tên mặc định: đổi ở dòng TEN_MAC_DINH ngay bên dưới. Tên này hiện ở cả bì thư
+     ("Kính gửi ...") và bên trong thiệp ("Trân trọng kính mời ...").
+     Gửi riêng từng khách: thêm ?ten=... vào cuối link, ví dụ
+       index.html?ten=Anh Nguyễn Văn A
+     (tối đa 60 ký tự; link không có ?ten= sẽ hiện tên mặc định).
+     Nếu đổi tên mặc định, nên sửa giống hệt ở 2 chỗ id="coverName" và id="guestName"
+     trong phần HTML phía trên, để thiệp vẫn đúng khi mở ở nơi không chạy JavaScript. */
+  var TEN_MAC_DINH = "Mr. Hoàng Trọng Nghĩa";
+
+  var n = TEN_MAC_DINH;
   try {
     var m = /[?&](?:ten|name)=([^&#]*)/.exec(location.search);
-    if (!m) return;
-    var n = decodeURIComponent(m[1].replace(/\+/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60);
-    if (!n) return;
-    document.getElementById("guestName").textContent = n;
-    document.getElementById("guest").className += " has-name";
-  } catch (e) { /* ignore */ }
+    if (m) {
+      var t = decodeURIComponent(m[1].replace(/\+/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60);
+      if (t) n = t;
+    }
+  } catch (e) { /* malformed link: keep the default name */ }
+
+  var guestName = document.getElementById("guestName"), coverName = document.getElementById("coverName");
+  if (guestName) guestName.textContent = n;
+  if (coverName) coverName.textContent = n;
+
+  /* Long names: shrink the type to fit the line (down to 60%). Past that the cover line
+     ends with an ellipsis and the name inside the invitation wraps onto a second line. */
+  function fit(el, wrap) {
+    if (!el || !el.parentElement) return;
+    el.style.fontSize = ""; el.style.whiteSpace = "";
+    var avail = el.parentElement.clientWidth, w = el.scrollWidth;
+    if (!avail || w <= avail) return;
+    var base = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = (base * Math.max(0.6, avail / w * 0.98)).toFixed(1) + "px";
+    if (wrap && el.scrollWidth > avail) el.style.whiteSpace = "normal";
+  }
+  var queued = false;
+  function fitAll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      fit(coverName && coverName.parentElement, false);
+      fit(guestName, true);
+    });
+  }
+  fitAll();
+  window.addEventListener("resize", fitAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  /* the invitation is hidden until the envelope opens: refit when the page state changes */
+  if (window.MutationObserver) new MutationObserver(fitAll).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
 </body>
