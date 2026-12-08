@@ -819,6 +819,14 @@
 .band { margin-bottom: -1px; }
 @font-face { font-family: "PlusThin"; src: local("HelveticaNeue-Light"), local("Helvetica Neue Light"), local("Segoe UI Light"), local("Arial"); unicode-range: U+002B, U+0026; }
 .guest .line { font-family: "Great Vibes", "PlusThin", cursive; }
+.addr p { font-size: 18px; }
+.addr svg { width: 20px; height: 20px; }
+.addr .v-lbl { font-size: 14px; }
+@media (min-width: 960px) {
+  .addr p { font-size: calc(var(--k) * 1.6); }
+  .addr svg { width: calc(var(--k) * 1.7); height: calc(var(--k) * 1.7); }
+  .addr .v-lbl { font-size: calc(var(--k) * 1.2); }
+}
 </style>
 </head>
 <body>
