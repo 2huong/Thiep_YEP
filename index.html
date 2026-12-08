@@ -911,6 +911,11 @@
 /* Nhích "Trân trọng kính mời" lên một chút */
 .respect { position: relative; top: -10px; }
 @media (min-width: 960px) { .respect { top: calc(var(--k) * -1); } }
+/* Điện thoại: nhích "Thư mời" và "Kính gửi:" lên thêm */
+@media (max-width: 959px) {
+  .cover-head h2 { top: -24px; }
+  .cover-head p.two-rows .cover-lbl { top: -16px; }
+}
 </style>
 </head>
 <body>
