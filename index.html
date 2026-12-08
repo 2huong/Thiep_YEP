@@ -902,6 +902,15 @@
 .cover-head h2 { position: relative; top: -12px; }
 .cover-head p.two-rows .cover-lbl { position: relative; top: -9px; }
 @media (min-width: 960px) { .cover-head h2 { top: -16px; } .cover-head p.two-rows .cover-lbl { top: -11px; } }
+/* Điện thoại: dấu định vị nằm ngay đầu địa chỉ, cùng hàng */
+@media (max-width: 959px) {
+  .addr p { display: block; text-align: center; text-wrap: balance; }
+  .addr p > span { text-align: center; }
+  .addr svg { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+}
+/* Nhích "Trân trọng kính mời" lên một chút */
+.respect { position: relative; top: -10px; }
+@media (min-width: 960px) { .respect { top: calc(var(--k) * -1); } }
 </style>
 </head>
 <body>
