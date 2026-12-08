@@ -873,6 +873,22 @@
 }
 @media (min-width: 960px) { .cover-head .cover-name { font-size: 1.85em; } }
 .cover-head p { flex-wrap: nowrap; white-space: nowrap; }
+/* Bì thư: "Thư mời" đổi sang chữ đứng viết hoa, để tên khách viết tay là điểm nhấn duy nhất */
+.cover-head h2 {
+  font-family: "Playfair Display", serif; font-style: normal; font-weight: 700;
+  font-size: calc(var(--h2) * .5); line-height: 1.9; letter-spacing: .26em; padding-left: .26em;
+  text-transform: uppercase;
+}
+.cover-head .cover-name { font-size: 2.1em; }
+@media (min-width: 960px) { .cover-head .cover-name { font-size: 2.2em; } }
+/* Bì thư: "Thư mời" cùng kiểu chữ với "Minh Long Pharma" ở cuối thiệp (Playfair nghiêng, đậm, vàng) */
+.cover-head h2 {
+  font-family: "Playfair Display", serif; font-style: italic; font-weight: 700;
+  font-size: calc(var(--h2) * .62); line-height: 1.5; letter-spacing: .01em; padding-left: 0;
+  text-transform: none;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: var(--gold-300); filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+}
 </style>
 </head>
 <body>
