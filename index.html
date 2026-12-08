@@ -1717,9 +1717,28 @@
       f -= 1; n.style.fontSize = f + "px";
     }
   }
-  fit(); setTimeout(fit, 80); setTimeout(fit, 600);
-  window.addEventListener("resize", fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  /* Bên trong thiệp: tên dài thì tự thu nhỏ cho vừa khung, quá dài thì xuống dòng */
+  function fitGuest() {
+    var g = document.getElementById("guestName"); if (!g) return;
+    var box = g.parentElement;
+    g.style.fontSize = ""; g.style.whiteSpace = ""; g.style.lineHeight = "";
+    var avail = box.clientWidth; if (!avail) return;
+    var f = parseFloat(getComputedStyle(g).fontSize), min = f * .6, k = 0;
+    while (g.scrollWidth > avail && f > min && k++ < 80) {
+      f -= 1; g.style.fontSize = f + "px";
+    }
+    if (g.scrollWidth > avail) { g.style.whiteSpace = "normal"; g.style.lineHeight = "1.15"; }
+  }
+  function all() { fit(); fitGuest(); }
+  all(); setTimeout(all, 80); setTimeout(all, 600);
+  window.addEventListener("resize", all);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  /* phần bên trong chỉ hiện sau khi mở bì thư: đo lại lúc đó */
+  var inv = document.getElementById("invitation");
+  if (inv && window.MutationObserver) {
+    new MutationObserver(function () { setTimeout(fitGuest, 30); setTimeout(fitGuest, 400); })
+      .observe(inv, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
 </script>
 </body>
