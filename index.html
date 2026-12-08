@@ -889,6 +889,10 @@
   background: none; -webkit-background-clip: border-box; background-clip: border-box;
   color: var(--gold-300); filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
 }
+/* Tên khách to hơn trên điện thoại */
+.cover-head .cover-name { font-size: 2.15em; }
+.guest .line { font-size: clamp(32px, 9.6vw, 44px); }
+@media (min-width: 960px) { .cover-head .cover-name { font-size: 2.2em; } .guest .line { font-size: calc(var(--k) * 3.8); } }
 </style>
 </head>
 <body>
@@ -1705,38 +1709,46 @@
 })();
 </script>
 <script>
-/* Bì thư: tên dài thì tự thu nhỏ chữ cho "Kính gửi:" và tên vừa một dòng */
+/* Tên khách: giữ chữ to cho dễ đọc.
+   Bì thư: tên ngắn nằm cùng hàng với "Kính gửi:"; tên dài thì xuống hàng riêng, chữ vẫn to.
+   Bên trong: tên dài thì thu nhỏ nhẹ, nếu vẫn dài thì chia 2 dòng, không bao giờ tràn khung. */
 (function () {
+  var root = document.documentElement;
+  function vw() { return root.clientWidth || window.innerWidth; }
   function fit() {
     var n = document.getElementById("coverName"); if (!n) return;
     var p = n.parentElement;
-    n.style.fontSize = "";
-    var avail = document.documentElement.clientWidth * .92;
-    var f = parseFloat(getComputedStyle(n).fontSize), min = f * .45, k = 0;
-    while (p.getBoundingClientRect().width > avail && f > min && k++ < 60) {
-      f -= 1; n.style.fontSize = f + "px";
+    n.style.fontSize = ""; p.style.flexWrap = ""; p.style.rowGap = "";
+    root.style.removeProperty("--headH");
+    var avail = vw() * .92;
+    var f0 = parseFloat(getComputedStyle(n).fontSize), f = f0, k = 0;
+    while (p.getBoundingClientRect().width > avail && f > f0 * .85 && k++ < 40) { f -= 1; n.style.fontSize = f + "px"; }
+    if (p.getBoundingClientRect().width > avail) {
+      p.style.flexWrap = "wrap"; p.style.rowGap = "2px"; n.style.fontSize = ""; f = f0; k = 0;
+      var big = window.innerWidth >= 960;
+      root.style.setProperty("--headH", "calc(var(--h2) * 1.1 + " + (big ? 104 : 92) + "px)");
+      while (n.getBoundingClientRect().width > avail && f > f0 * .6 && k++ < 60) { f -= 1; n.style.fontSize = f + "px"; }
     }
   }
-  /* Bên trong thiệp: tên dài thì tự thu nhỏ cho vừa khung, quá dài thì xuống dòng */
   function fitGuest() {
     var g = document.getElementById("guestName"); if (!g) return;
     var box = g.parentElement;
-    g.style.fontSize = ""; g.style.whiteSpace = ""; g.style.lineHeight = "";
-    var avail = box.clientWidth; if (!avail) return;
-    var f = parseFloat(getComputedStyle(g).fontSize), min = f * .6, k = 0;
-    while (g.scrollWidth > avail && f > min && k++ < 80) {
-      f -= 1; g.style.fontSize = f + "px";
-    }
-    if (g.scrollWidth > avail) { g.style.whiteSpace = "normal"; g.style.lineHeight = "1.15"; }
+    g.style.fontSize = ""; g.style.whiteSpace = "nowrap"; g.style.lineHeight = ""; g.style.maxWidth = "none"; g.style.paddingLeft = ""; g.style.paddingRight = "";
+    box.style.width = "auto"; box.style.maxWidth = "none";
+    /* dùng hết chiều ngang bên trong khung vàng (chừa 2 bên khoảng 22px) */
+    var avail = vw() - 44; if (avail <= 0) return;
+    if (window.innerWidth >= 960) avail = Math.min(avail, box.parentElement.clientWidth || avail);
+    if (g.scrollWidth > avail) { g.style.paddingLeft = ".15em"; g.style.paddingRight = ".15em"; }
+    var f0 = parseFloat(getComputedStyle(g).fontSize), f = f0, k = 0;
+    while (g.scrollWidth > avail && f > f0 * .5 && k++ < 80) { f -= .5; g.style.fontSize = f + "px"; }
   }
   function all() { fit(); fitGuest(); }
   all(); setTimeout(all, 80); setTimeout(all, 600);
   window.addEventListener("resize", all);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
-  /* phần bên trong chỉ hiện sau khi mở bì thư: đo lại lúc đó */
   var inv = document.getElementById("invitation");
   if (inv && window.MutationObserver) {
-    new MutationObserver(function () { setTimeout(fitGuest, 30); setTimeout(fitGuest, 400); })
+    new MutationObserver(function () { setTimeout(fitGuest, 30); setTimeout(fitGuest, 400); setTimeout(fitGuest, 1200); })
       .observe(inv, { attributes: true, attributeFilter: ["class"] });
   }
 })();
