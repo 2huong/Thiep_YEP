@@ -865,6 +865,14 @@
 .map-btn svg { width: 21px; height: 21px; }
 .map-btn .arr { width: 17px; height: 17px; }
 @media (min-width: 960px) { .map-btn { font-size: calc(var(--k) * 1.2); } }
+/* Bì thư: tên khách đổi sang chữ viết tay (cùng kiểu với tên bên trong thiệp) */
+.cover-head .cover-name {
+  font-family: "Great Vibes", "Playfair Display", cursive; font-style: normal; font-weight: 400;
+  font-size: 1.8em; line-height: 1.15; letter-spacing: .01em; color: #fbefd2;
+  text-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+@media (min-width: 960px) { .cover-head .cover-name { font-size: 1.85em; } }
+.cover-head p { flex-wrap: nowrap; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1678,6 +1686,24 @@
     document.getElementById("guestName").textContent = n; var cn = document.getElementById("coverName"); if (cn) cn.textContent = n;
     document.getElementById("guest").className += " has-name";
   } catch (e) { /* ignore */ }
+})();
+</script>
+<script>
+/* Bì thư: tên dài thì tự thu nhỏ chữ cho "Kính gửi:" và tên vừa một dòng */
+(function () {
+  function fit() {
+    var n = document.getElementById("coverName"); if (!n) return;
+    var p = n.parentElement;
+    n.style.fontSize = "";
+    var avail = document.documentElement.clientWidth * .92;
+    var f = parseFloat(getComputedStyle(n).fontSize), min = f * .45, k = 0;
+    while (p.getBoundingClientRect().width > avail && f > min && k++ < 60) {
+      f -= 1; n.style.fontSize = f + "px";
+    }
+  }
+  fit(); setTimeout(fit, 80); setTimeout(fit, 600);
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 </script>
 </body>
